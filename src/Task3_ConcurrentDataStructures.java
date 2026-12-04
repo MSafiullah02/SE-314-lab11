@@ -3,11 +3,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Lab Task 3: Concurrent Data Structures
- * Multiple writer and reader threads share a CopyOnWriteArrayList and a ConcurrentHashMap
- * with no explicit synchronization.
- */
 public class Task3_ConcurrentDataStructures {
 
     public static void main(String[] args) throws InterruptedException {
@@ -18,7 +13,6 @@ public class Task3_ConcurrentDataStructures {
 
         Thread[] threads = new Thread[WRITERS + READERS];
 
-        // Writer threads: add to list and update map
         for (int w = 0; w < WRITERS; w++) {
             final int id = w + 1;
             threads[w] = new Thread(() -> {
@@ -26,7 +20,6 @@ public class Task3_ConcurrentDataStructures {
                     String item = "Writer" + id + "-Item" + i;
                     sharedList.add(item);
                     sharedMap.put(item, i * id);
-                    // merge() is atomic on ConcurrentHashMap: shared tally of all writes
                     sharedMap.merge("TOTAL_WRITES", 1, Integer::sum);
                     System.out.println("[Writer-" + id + "] added " + item);
                     sleep(50);
@@ -34,12 +27,10 @@ public class Task3_ConcurrentDataStructures {
             }, "Writer-" + id);
         }
 
-        // Reader threads: iterate while writers modify (no ConcurrentModificationException)
         for (int r = 0; r < READERS; r++) {
             final int id = r + 1;
             threads[WRITERS + r] = new Thread(() -> {
                 for (int i = 0; i < 5; i++) {
-                    // iteration works on a snapshot of the list
                     int seen = 0;
                     for (String s : sharedList) seen++;
                     System.out.println("[Reader-" + id + "] sees " + seen + " items, map size = " + sharedMap.size());
