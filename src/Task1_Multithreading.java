@@ -1,11 +1,5 @@
-/**
- * Lab Task 1: Introduction to Multithreading
- * Thread 1 (extends Thread)      -> prints numbers 1..10
- * Thread 2 (implements Runnable) -> prints squares of 1..10
- */
 public class Task1_Multithreading {
 
-    // Approach 1: extending the Thread class
     static class NumberThread extends Thread {
         NumberThread() { super("Number-Thread"); }
 
@@ -18,7 +12,6 @@ public class Task1_Multithreading {
         }
     }
 
-    // Approach 2: implementing the Runnable interface
     static class SquareTask implements Runnable {
         @Override
         public void run() {
@@ -36,7 +29,6 @@ public class Task1_Multithreading {
         t1.start();
         t2.start();
 
-        // wait for both threads to finish
         t1.join();
         t2.join();
         System.out.println("Both threads finished.");

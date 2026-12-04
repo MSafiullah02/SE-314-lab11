@@ -1,12 +1,6 @@
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Lab Task 4: Bank Transaction System Simulation
- * Multiple client threads perform random deposits/withdrawals on one account.
- * Thread safety: AtomicInteger + compareAndSet loop (withdrawals never overdraw).
- * The final balance is verified against the sum of all successful transactions.
- */
 public class Task4_BankSimulation {
 
     static class BankAccount {
@@ -25,7 +19,7 @@ public class Task4_BankSimulation {
         boolean withdraw(int amount) {
             while (true) {
                 int current = balance.get();
-                if (current < amount) {           // insufficient funds
+                if (current < amount) {
                     failedWithdrawals.incrementAndGet();
                     return false;
                 }
@@ -33,7 +27,6 @@ public class Task4_BankSimulation {
                     totalWithdrawn.addAndGet(amount);
                     return true;
                 }
-                // another thread changed the balance first -> retry
             }
         }
 
@@ -54,7 +47,7 @@ public class Task4_BankSimulation {
         @Override
         public void run() {
             for (int i = 0; i < transactions; i++) {
-                int amount = random.nextInt(500) + 1;       // 1..500
+                int amount = random.nextInt(500) + 1;
                 if (random.nextBoolean()) {
                     account.deposit(amount);
                     System.out.printf("%-9s deposited  %4d%n", getName(), amount);
